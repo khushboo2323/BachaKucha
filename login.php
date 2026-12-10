@@ -1,0 +1,8 @@
+<?php
+require 'config.php'; require 'includes/functions.php';
+$pageTitle='Log in'; $error='';
+if ($_SERVER['REQUEST_METHOD']==='POST') { verify_csrf(); $email=strtolower(trim($_POST['email']??'')); $password=$_POST['password']??''; $s=$pdo->prepare("SELECT * FROM users WHERE email=? AND is_active=1 LIMIT 1"); $s->execute([$email]); $u=$s->fetch();
+ if($u && password_verify($password,$u['password'])) { session_regenerate_id(true); $_SESSION['user']=['id'=>$u['id'],'name'=>$u['name'],'email'=>$u['email'],'role'=>$u['role'],'is_verified'=>$u['is_verified']]; header('Location: dashboard.php'); exit; } $error='Email or password is incorrect.'; }
+require 'includes/header.php'; ?>
+<section class="auth-wrap login-wrap"><div class="auth-aside"><span class="eyebrow">Good to see you again</span><h1>Every shared meal<br>starts with <em>someone.</em></h1><p>Log in to manage your donations, discover available food or coordinate a pickup.</p></div><div class="auth-card"><span class="eyebrow">Your community account</span><h2>Log in</h2><p class="muted">Enter your account details below.</p><?php if($error): ?><div class="error"><?= e($error) ?></div><?php endif; ?><form method="post" class="form"><input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>"><label>Email address<input type="email" name="email" required placeholder="you@example.com"></label><label>Password<input type="password" name="password" required placeholder="Your password"></label><button class="btn btn-primary btn-full">Log in</button></form><p class="auth-bottom">New here? <a href="register.php">Create an account</a></p><p class="tiny-note">Admin accounts are created using the one-time setup file included with this project.</p></div></section>
+<?php require 'includes/footer.php'; ?>
